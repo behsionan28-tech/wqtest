@@ -1,0 +1,29 @@
+name: wqtest
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+
+targets:
+  wqtest:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+        excludes: ["Info.plist", "wq_test.entitlements"]
+    settings:
+      base:
+        INFOPLIST_FILE: Sources/Info.plist
+        PRODUCT_NAME: wqtest
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.wqtest
+        CODE_SIGN_ENTITLEMENTS: Sources/wq_test.entitlements
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGN_IDENTITY: ""
+        OTHER_LDFLAGS: ["-lz", "-framework", "UIKit", "-framework", "Foundation"]
