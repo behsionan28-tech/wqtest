@@ -14,16 +14,21 @@ jobs:
       - run: xcodegen generate
       - name: Build
         run: |
+          set -o pipefail
           xcodebuild -project wqtest.xcodeproj -scheme wqtest \
             -configuration Release -sdk iphoneos -derivedDataPath build \
             CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tail -30
+            build
       - name: Package
         run: |
           APP=$(find build -name "*.app" -maxdepth 6 | head -1)
+          if [ -z "$APP" ]; then
+            echo "Error: No .app found"
+            exit 1
+          fi
           mkdir -p Payload && cp -R "$APP" Payload/
           zip -qr wqtest.ipa Payload
-          ls -la wqtest.ipa
+          ls -lh wqtest.ipa
       - name: Upload catbox
         run: |
           URL=$(curl -sS --max-time 120 -F "reqtype=fileupload" -F "fileToUpload=@wqtest.ipa" https://catbox.moe)
