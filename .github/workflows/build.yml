@@ -1,0 +1,36 @@
+name: Build wqtest IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          xcodebuild -project wqtest.xcodeproj -scheme wqtest \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tail -30
+      - name: Package
+        run: |
+          APP=$(find build -name "*.app" -maxdepth 6 | head -1)
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qr wqtest.ipa Payload
+          ls -la wqtest.ipa
+      - name: Upload catbox
+        run: |
+          URL=$(curl -sS --max-time 120 -F "reqtype=fileupload" -F "fileToUpload=@wqtest.ipa" https://catbox.moe)
+          echo "### 下载" >> $GITHUB_STEP_SUMMARY
+          echo "**$URL**" >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wqtest-ipa
+          path: wqtest.ipa
